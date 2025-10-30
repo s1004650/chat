@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>藥物查詢助手</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    #chat { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: auto; white-space: pre-wrap; }
+    #inputRow { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>藥物查詢助手 (GAS JSONP 測試版)</h2>
+  <div id="chat"></div>
+  <div id="inputRow">
+    <input id="userInput" type="text" placeholder="輸入病人姓名，例如：小花">
+    <button onclick="sendMessage()">送出</button>
+  </div>
+
+  <script>
+    const EXEC_URL = "https://script.google.com/macros/s/AKfycbzEx4k0cV5OA8SxzK5pw8XZbOt_up1NLAcOVuFKPYSppaqT4DYYbpVYfMGh1mXAxjEz/exec";
+    const chat = document.getElementById("chat");
+
+    function appendMessage(msg, from = "user") {
+      const div = document.createElement("div");
+      div.textContent = (from === "user" ? "👤 " : "🤖 ") + msg;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // JSONP callback
+    function handlePrescription(resp) {
+      appendMessage("GAS 回傳：" + JSON.stringify(resp, null, 2), "bot");
+    }
+
+    function sendMessage() {
+      const name = document.getElementById("userInput").value.trim();
+      if (!name) return;
+      appendMessage(name, "user");
+      document.getElementById("userInput").value = "";
+
+      const url = EXEC_URL + "?name=" + encodeURIComponent(name) + "&callback=handlePrescription";
+      const s = document.createElement("script");
+      s.src = url;
+      document.body.appendChild(s);
+    }
+  </script>
+</body>
+</html>
